@@ -8,13 +8,12 @@
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="city.js"></script>
-    <script defer src="harbor.js"></script>
+    <script defer src="scenes.js"></script>
     <script defer src="app.js"></script>
   </head>
-  <body data-time="dusk">
+  <body data-time="night">
     <div class="viewport">
       <main id="map">
-        <div id="landscape" aria-hidden="true"></div>
         <header>
           <div class="identity">
             <img src="mark.svg" width="38" height="38" alt="" />
@@ -29,7 +28,15 @@
           <button id="time" aria-label="切换时段"></button>
           <button id="weather" aria-label="切换天气"></button>
         </div>
-        <nav aria-label="探索城市"></nav>
+        <div class="land">
+          <img id="art" src="media/citadel.webp" alt="" fetchpriority="high" />
+          <nav aria-label="探索城市"></nav>
+          <div id="objects" hidden></div>
+        </div>
+        <div id="roomTitle" hidden>
+          <a href="#">← 世界地图</a>
+          <h2 tabindex="-1"></h2>
+        </div>
         <div id="particles" aria-hidden="true"></div>
         <footer>
           <span id="progress" role="status"></span><a href="#guide">探索指南 <b>?</b></a>
@@ -39,7 +46,7 @@
     <dialog aria-labelledby="heading">
       <div class="bar">
         <a id="back" href="#">← 城市地图</a>
-        <button id="close" aria-label="关闭并返回地图">×</button>
+        <button id="close" aria-label="关闭">×</button>
       </div>
       <div id="inside"></div>
     </dialog>

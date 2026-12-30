@@ -2,16 +2,16 @@
 
 **把个人网站做成一座可以逛的游戏小城。** 用一封信介绍自己，把作品、工具和文章放进建筑里，给愿意多逛一会儿的人留一个彩蛋。
 
-[进入风栖港](https://mr-shanqiu.github.io/OneCity/) · [用这个模板建站](https://github.com/Mr-shanqiu/OneCity/generate) · [下载版本](https://github.com/Mr-shanqiu/OneCity/releases/latest) · [English](README.en.md)
+[进入栖月城](https://mr-shanqiu.github.io/OneCity/) · [用这个模板建站](https://github.com/Mr-shanqiu/OneCity/generate) · [下载版本](https://github.com/Mr-shanqiu/OneCity/releases/latest) · [English](README.en.md)
 
-[![黄昏的风栖港，五座岛屿分别通往个人介绍、作品、工具、随笔和联系方式](docs/harbor.png)](https://mr-shanqiu.github.io/OneCity/)
+[![月光下的栖月城，五座建筑分别通往个人介绍、作品、工具、随笔和联系方式](docs/city.png)](https://mr-shanqiu.github.io/OneCity/)
 
-这是从山丘城的个人网站体验中独立制作的开源模板。示例中，你会认识一位虚构的交互设计师林屿。你可以直接看[他的简历](https://mr-shanqiu.github.io/OneCity/#resume)，也可以去藏书馆，在望远镜里点亮北斗七星。
+OneCity 沿用了山丘城个人网站的世界地图和五个房间。点击山顶庄园桌上的信封可以读信，在装备工坊打开工具箱可以下载文件。示例中，你会认识一位虚构的交互设计师林屿。你可以直接看[他的简历](https://mr-shanqiu.github.io/OneCity/#resume)，也可以去藏书馆，在望远镜里点亮北斗七星。
 
 <p align="center">
   <img src="docs/mobile.png" width="27%" alt="手机上的城市地图">
   <img src="docs/letter.png" width="31%" alt="山顶庄园里给访客的信">
-  <img src="docs/night.png" width="31%" alt="雨夜走遍全城">
+  <img src="docs/manor.png" width="31%" alt="山顶庄园里的信与简历">
 </p>
 
 ## 十分钟搭起自己的城市
@@ -34,7 +34,7 @@
 
 - 点击建筑或招牌进入。键盘可用 Tab、回车和 Esc。点右下角「探索指南」可以快速跳转。
 - 右上角切换白昼、黄昏、夜晚与晴、雨、雪。手机竖屏会自动换成纵向布局。
-- 分享带锚点的链接，如 `#profile`、`#creations/0`、`#journal`。简历从首页和信件都能直接打开。
+- 分享带锚点的链接，如 `#letter`、`#profile`、`#creations/0`、`#journal`。简历从首页和信件都能直接打开。
 - 探索进度、星星和天气记在当前浏览器。没有后台、问卷、第三方字体或统计脚本。
 
 ## 开发
@@ -45,10 +45,10 @@
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-- [harbor.js](harbor.js) 绘制地图、桥梁、岛屿和建筑。[style.css](style.css) 控制配色、动效和移动布局。
-- [app.js](app.js) 负责导航、内容展示与进度存储。修改后可用 Node.js 18+ 运行 `node check.mjs` 检查示例配置、本地文件和五种画布尺寸。
+- [scenes.js](scenes.js) 标记建筑轮廓和手机取景位置。[style.css](style.css) 控制配色、动效和移动布局。
+- [app.js](app.js) 负责导航、内容展示与进度存储。修改后可用 Node.js 18+ 运行 `node check.mjs` 检查示例配置、本地文件、场景和点击区域。
 - [部署指南与 AI 改站提示词](docs/setup.md) 包含简历开关、换素材、发布和验收方法。欢迎通过 [Issues](https://github.com/Mr-shanqiu/OneCity/issues) 分享自己的城市。
 
 ## 许可
 
-Copyright © 2026 Mr-shanqiu. OneCity 以 [GPL-3.0-only](LICENSE) 发布。仓库提供独立绘制的风栖港和虚构示例，不含山丘城原站的美术、个人资料及产品安装包。
+Copyright © 2026 Mr-shanqiu. 代码以 [GPL-3.0-only](LICENSE) 发布。原站地图、五张室内图及其截图适用[美术说明](media/ARTWORK.md)。仓库不含原站个人资料及产品安装包。

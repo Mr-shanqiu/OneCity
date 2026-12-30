@@ -1,4 +1,4 @@
-# 把风栖港改成你的个人网站
+# 把栖月城改成你的个人网站
 
 [返回 OneCity](../README.md)
 
@@ -27,14 +27,16 @@ resume: { url: 'https://example.org/resume.pdf' },
 
 ## 修改外观
 
-在 [style.css](../style.css) 的 `body` 和 `data-time` 规则里调节天空、海面、窗户颜色。地图图形由 [harbor.js](../harbor.js) 中的 `art` 绘制，`layout` 里的两组坐标分别对应竖屏和横屏。坐标是画面宽高的比例。移动岛屿时，桥和可点击区域会一起移动。要换站标，可替换根目录的 `mark.svg`。
+在 [style.css](../style.css) 的 `data-time` 规则里调节光线。世界地图使用 `media/citadel.webp`，五张室内图使用 `media/room-建筑英文键.webp`。替换为自有图片时尽量保持 16∶9 比例。
+
+[scenes.js](../scenes.js) 里，`outlines` 用 1672 × 941 坐标标记建筑轮廓。`sites` 每项的最后两列是招牌中心百分比。`mobileSites` 每项从左到右分别表示竖屏中心位置、宽高、原图取景位置，均为百分比。[app.js](../app.js) 的 `props` 对应各个房间里的物件，先写目标和标题，再写横屏与竖屏的中心坐标。更换图片后务必检查两种布局。使用随附场景请参阅[美术说明](../media/ARTWORK.md)。
 
 ## 发布到 GitHub Pages
 
 1. 在 [OneCity 模板页](https://github.com/Mr-shanqiu/OneCity/generate) 创建自己的仓库，例如 `my-city`。把改过的文件提交到自己的 `main` 分支。根目录应能看到 `index.html`。
 2. 在你的仓库打开 **Settings → Pages**，选择 **Deploy from a branch**，选择 `main` 和 `/ (root)` 并保存。
 3. 等待部署完成，从 Pages 页面打开生成的地址。项目站通常为 `https://你的账号.github.io/my-city/`。若第一次访问提示 404，先查看 Pages 部署结果和路径大小写。
-4. 也可以直接把站点文件上传到静态托管服务。保持 `index.html`、`city.js`、`harbor.js`、`app.js`、`style.css`、`mark.svg` 和所有下载文件的相对位置。分发模板时保留源码和 LICENSE。
+4. 也可以直接把站点文件上传到静态托管服务。保持 `index.html`、`city.js`、`scenes.js`、`app.js`、`style.css`、`mark.svg`、`media/` 目录和所有下载文件的相对位置。分发模板时保留源码和 LICENSE。
 
 ## 上线验收
 

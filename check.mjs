@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const read = (path) => readFileSync(path, 'utf8');
-const { city, harbor } = vm.runInNewContext(
-  read('city.js') + '\n' + read('harbor.js') + '\n;({city,harbor})',
+const { city, sites, outlines, mobileSites } = vm.runInNewContext(
+  read('city.js') + '\n' + read('scenes.js') + '\n;({city,sites,outlines,mobileSites})',
 );
 new vm.Script(read('app.js'));
 const ids = ['profile', 'creations', 'arsenal', 'journal', 'contact'];
@@ -14,7 +14,17 @@ assert.ok(city.id && city.name && city.title && city.role && city.letter[0]);
 assert.ok(['day', 'dusk', 'night'].includes(city.time));
 for (const id of ids) {
   assert.ok(city.places[id].length === 2 && city.places[id].every(Boolean));
-  assert.ok(harbor.portrait(id).includes('<svg'));
+  checkLink('media/room-' + id + '.webp');
+  for (const numbers of [sites[id], mobileSites[id]]) {
+    assert.equal(numbers.length, 6);
+    assert.ok(numbers.every((v) => v >= 0 && v <= 100));
+  }
+  const polygon = outlines[id].split(' ');
+  assert.ok(polygon.length >= 3);
+  for (const point of polygon) {
+    const [x, y] = point.split(',').map(Number);
+    assert.ok(x >= 0 && x <= 1672 && y >= 0 && y <= 941);
+  }
 }
 function checkLink(url) {
   assert.ok(url && (/^(https?:\/\/|mailto:)/.test(url) || existsSync(url)), 'Check link: ' + url);
@@ -29,19 +39,5 @@ else if (city.resume)
   assert.ok(
     city.resume.summary && Array.isArray(city.resume.history) && Array.isArray(city.resume.skills),
   );
-for (const [width, height] of [
-  [320, 590],
-  [390, 844],
-  [768, 1024],
-  [1360, 820],
-  [1920, 1080],
-]) {
-  const layout = harbor.layout(width, height);
-  const svg = harbor.render(width, height, layout);
-  assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
-  for (const [x, y] of Object.values(layout)) {
-    assert.ok(x > 48 && x < width - 48 && y > 80 && y < height - 65);
-  }
-}
 for (const [, file] of read('index.html').matchAll(/(?:href|src)="([^"#]+)"/g)) checkLink(file);
-console.log('OneCity OK — configuration, local files, five buildings and five viewport sizes');
+console.log('OneCity OK — configuration, local files, six scenes, five polygons and portrait crops');

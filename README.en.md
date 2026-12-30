@@ -1,12 +1,12 @@
 # OneCity · One Person. One City.
 
-Turn your personal website into a town visitors can explore. Read a letter at the hilltop manor, browse projects in a factory, download a field guide at the windmill, or find seven stars through the library telescope. The lighthouse holds your contact links.
+Turn your personal website into a town visitors can explore. Read a letter at the hilltop manor, browse projects in a factory, download a field guide in the workshop, or find seven stars through the library telescope. The communications tower holds your contact links.
 
 [Explore the demo](https://mr-shanqiu.github.io/OneCity/) · [Use this template](https://github.com/Mr-shanqiu/OneCity/generate) · [中文](README.md)
 
-![Wind Harbor at dusk](docs/harbor.png)
+![The mountain city at night](docs/city.png)
 
-The demo is in Chinese. Its designer, Lin Yu, and the stories are fictional. The artwork is drawn with SVG. The original personal site's private content and artwork are excluded.
+The demo is in Chinese. Its designer, Lin Yu, and the stories are fictional. The map and five interiors come from the original personal site. Private content is excluded. Select the envelope for a letter, the laptop for a résumé, or the telescope for the constellation.
 
 ## Make it yours
 
@@ -20,6 +20,6 @@ The demo is in Chinese. Its designer, Lin Yu, and the stories are fictional. The
 
 Use Tab and Enter to enter buildings and Escape to return. The top controls cycle through day, dusk and night, plus clear skies, rain and snow. Progress and preferences stay in the current browser. Share a route such as `#profile`, `#resume` or `#journal/0`.
 
-For local HTTP preview, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/). Run `node check.mjs` with Node.js 18+ to check local assets, data and five viewport sizes. Artwork lives in [harbor.js](harbor.js), colors in [style.css](style.css).
+For local HTTP preview, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/). Run `node check.mjs` with Node.js 18+ to check local assets, data and scene coordinates. Map hotspots live in [scenes.js](scenes.js), colors in [style.css](style.css).
 
-Copyright © 2026 Mr-shanqiu. Released under [GPL-3.0-only](LICENSE).
+Copyright © 2026 Mr-shanqiu. Code is released under [GPL-3.0-only](LICENSE). The original scene images and previews have [separate artwork terms](media/ARTWORK.md).

@@ -41,27 +41,89 @@ document.title = city.title + ' · ' + city.name + '的个人网站';
 find('h1').textContent = city.title;
 find('#tagline').textContent = city.name + ' · ' + city.role;
 find('.resume').hidden = !city.resume;
+const land = find('.land'),
+  art = find('#art'),
+  objects = find('#objects');
 for (const id of ids) {
   const [building, feature] = city.places[id];
   const a = document.createElement('a');
   a.href = '#' + id;
   a.id = 'to-' + id;
-  a.innerHTML = `<span>${escapeText(building)}<small>${escapeText(feature)}</small></span>`;
+  const [, , , , l, t] = sites[id];
+  const [px, py, pw, ph, cx, cy] = mobileSites[id];
+  a.style.cssText = `--l:${l}%;--t:${t}%;--px:${px}%;--py:${py}%;--pw:${pw}%;--ph:${ph}%;--crop:${cx}% ${cy}%`;
+  a.innerHTML = `<svg viewBox="0 0 1672 941" aria-hidden="true"><polygon points="${outlines[id]}"/></svg>
+    <i class="vignette" aria-hidden="true"></i><span class="marker">${escapeText(building)}<small>${escapeText(feature)}</small></span>`;
   destinations.append(a);
 }
-function resize() {
-  const w = map.clientWidth,
-    h = map.clientHeight;
-  const layout = harbor.layout(w, h);
-  find('#landscape').innerHTML = harbor.render(w, h, layout);
-  for (const [id, [x, y, s]] of Object.entries(layout)) {
-    const el = find('#to-' + id);
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    el.style.setProperty('--size', s);
+
+// Object centers on the original scene, followed by their portrait placement.
+function props(id) {
+  switch (id) {
+    case 'profile':
+      return [
+        ['letter', '给访客的信', 50, 76, 50, 69],
+        ...(city.resume ? [['resume', '查看简历 ↗', 87, 50, 74, 33]] : []),
+        ['profile/story', '认识' + city.name, 13, 54, 25, 33],
+      ];
+    case 'journal':
+      return [
+        ['journal/list', '阅读随笔', 21, 74, 46, 72],
+        ...(city.secret ? [['stars', '望远镜', 48, 38, 51, 31]] : []),
+      ];
+    case 'creations':
+      return [
+        ['creations/list', '全部作品', 51, 74, 50, 71],
+        ...city.projects
+          .slice(0, 2)
+          .map((item, i) => [
+            'creations/' + i,
+            item.title,
+            ...(i ? [78, 44, 74, 34] : [18, 46, 25, 34]),
+          ]),
+      ];
+    case 'arsenal':
+      return [['arsenal/list', '打开工具箱', 49, 69, 50, 58]];
+    case 'contact':
+      return [['contact/list', '联系我', 17, 58, 50, 52]];
   }
 }
-new ResizeObserver(resize).observe(map);
+let currentScene;
+function showScene(id) {
+  if (currentScene === id) return;
+  const previous = currentScene;
+  currentScene = id;
+  const inRoom = Boolean(id);
+  destinations.hidden = inRoom;
+  objects.hidden = !inRoom;
+  find('#roomTitle').hidden = !inRoom;
+  find('header').hidden = inRoom;
+  map.classList.toggle('inRoom', inRoom);
+  const src = id ? 'media/room-' + id + '.webp' : 'media/citadel.webp';
+  art.src = src;
+  land.style.setProperty('--image', 'url("' + src + '")');
+  if (inRoom) {
+    if (!state.seen.includes(id)) state.seen.push(id);
+    progress();
+    find('#roomTitle h2').textContent = city.places[id][0];
+    objects.innerHTML = props(id)
+      .map(([slug, label, x, y, px, py]) => {
+        const crop = `calc(50% + ${(50 - x) * 3.55}cqh) calc(50% + ${(50 - y) * 2}cqh)`;
+        return `<a href="#${slug}" style="--l:${x}%;--t:${y}%;--px:${px}%;--py:${py}%;--crop:${crop}">
+      <i class="vignette" aria-hidden="true"></i><span class="marker">${escapeText(label)}</span></a>`;
+      })
+      .join('');
+    find('#roomTitle h2').focus({ preventScroll: true });
+  } else if (previous) find('#to-' + previous).focus({ preventScroll: true });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    land.animate(
+      [
+        { opacity: 0.35, transform: 'scale(1.06)' },
+        { opacity: 1, transform: 'scale(1)' },
+      ],
+      { duration: 460 },
+    );
+}
 function progress() {
   for (const id of ids) find('#to-' + id).classList.toggle('visited', state.seen.includes(id));
   find('#progress').textContent =
@@ -109,12 +171,10 @@ function list(items, id) {
     .join('');
 }
 function room(id) {
-  const [name, desc] = city.places[id];
-  const lead = `<div class="scene">${harbor.portrait(id)}<span>${escapeText(name)} · ${escapeText(desc)}</span></div>`;
+  const [, desc] = city.places[id];
   switch (id) {
     case 'profile':
       return (
-        lead +
         heading('给访客的信') +
         text([city.letter[0]]) +
         (city.resume ? resumeLink : '') +
@@ -124,10 +184,9 @@ function room(id) {
         <a href="#journal">去${escapeText(city.places.journal[0])} ↗</a></div>`
       );
     case 'creations':
-      return lead + heading(desc) + list(city.projects, id);
+      return heading(desc) + list(city.projects, id);
     case 'arsenal':
       return (
-        lead +
         heading(desc) +
         city.tools
           .map(
@@ -140,7 +199,6 @@ function room(id) {
       );
     case 'journal':
       return (
-        lead +
         heading(desc) +
         list(city.posts, id) +
         (city.secret
@@ -149,7 +207,6 @@ function room(id) {
       );
     case 'contact':
       return (
-        lead +
         heading(desc) +
         city.contacts.map((c) => `<h3>${escapeText(c.title)}</h3>` + link(c.url, c.label)).join('')
       );
@@ -221,15 +278,22 @@ function route() {
   let content,
     parent = '';
   if (ids.includes(id)) {
-    if (!state.seen.includes(id)) state.seen.push(id);
-    progress();
+    parent = id;
     const items = id === 'creations' ? city.projects : id === 'journal' ? city.posts : [];
     const item = items[Number(index)];
-    if (item) {
-      parent = id;
+    if (item)
       content =
         heading(item.title) + text(item.body) + (item.url ? link(item.url, '查看原文或项目 ↗') : '');
-    } else content = room(id);
+    else if (index === 'list') content = room(id);
+    else if (id === 'profile' && index === 'story')
+      content =
+        heading(city.name + ' · ' + city.role) +
+        text([city.tagline]) +
+        text(city.letter.slice(0, 2)) +
+        (city.resume ? resumeLink : '');
+  } else if (id === 'letter') {
+    parent = 'profile';
+    content = room('profile');
   } else if (id === 'resume' && city.resume) {
     parent = 'profile';
     content = cv();
@@ -240,8 +304,7 @@ function route() {
     content =
       heading('探索指南') +
       text([
-        '点击建筑或招牌进门。也可以按 Tab 选择建筑，按回车进入，按 Esc 回到地图。',
-        '右上角可以切换时段和天气。探索足迹仅保存在当前浏览器中。',
+        '点击建筑和房间里的物件，或按 Tab 选择、回车进入。按 Esc 可以逐层返回。探索记录只保存在当前浏览器。',
       ]) +
       ids
         .map(
@@ -249,25 +312,25 @@ function route() {
             `<a class="entry" href="#${key}">${state.seen.includes(key) ? '✓' : '○'}　${city.places[key].map(escapeText).join(' · ')}</a>`,
         )
         .join('');
-  } else {
-    dialog.close();
-    map.classList.remove('zoom');
-    return;
   }
+  if (!content && dialog.open) dialog.close();
+  showScene(parent);
+  if (!content) return;
   find('#back').href = '#' + parent;
   find('#back').textContent = '← ' + (parent ? city.places[parent][0] : '城市地图');
+  dialog.classList.toggle('letter', id === 'letter');
   inside.innerHTML = content;
   if (id === 'stars') updateStars();
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   find('#heading').focus({ preventScroll: true });
-  const target = find('#to-' + (parent || id));
-  map.style.transformOrigin = target ? target.style.left + ' ' + target.style.top : 'center';
-  map.classList.add('zoom');
 }
 function leave() {
-  location.hash = '';
+  location.hash = currentScene || '';
 }
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !dialog.open && currentScene) location.hash = '';
+});
 find('#close').onclick = leave;
 dialog.oncancel = (e) => {
   e.preventDefault();
